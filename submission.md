@@ -160,5 +160,30 @@ Kết quả thực tế:
 Dán kết quả `git log --oneline`, `git diff --stat` (hoặc `git log --stat -n 3`), `git status` và kết quả `npm run build` ở `frontend/`:
 
 ```text
-(Dán kết quả tại đây)
+git log --oneline
+5cb3c14 (HEAD -> master) done vde3
+73cb162 done vde2
+e983c47 done vde1
+git diff --stat
+ submission.md | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+git status
+On branch master
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   submission.md
+
+no changes added to commit (use "git add" and/or "git commit -a")
+npm run build
+
+> pawcare-frontend@1.0.0 build
+> vite build
+
+vite v5.4.21 building for production...
+✓ 31 modules transformed.
+dist/index.html                   0.42 kB │ gzip:  0.28 kB
+dist/assets/index-CpeTF0i0.css    0.97 kB │ gzip:  0.47 kB
+dist/assets/index-BriwjcVn.js   149.72 kB │ gzip: 48.03 kB
+✓ built in 539ms
 ```
