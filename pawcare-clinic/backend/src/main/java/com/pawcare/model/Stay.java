@@ -35,6 +35,12 @@ public class Stay {
     @Column(name = "total_price", nullable = false)
     private Integer totalPrice;
 
+    @Column(name = "reschedule_count", nullable = false)
+    private Integer rescheduleCount;
+
+    @Column(name = "total_fee", nullable = false)
+    private Integer totalFee;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private StayStatus status;
@@ -93,6 +99,22 @@ public class Stay {
 
     public void setTotalPrice(Integer totalPrice) {
         this.totalPrice = totalPrice;
+    }
+
+    public Integer getRescheduleCount() {
+        return rescheduleCount;
+    }
+
+    public void setRescheduleCount(Integer rescheduleCount) {
+        this.rescheduleCount = rescheduleCount;
+    }
+
+    public Integer getTotalFee() {
+        return totalFee;
+    }
+
+    public void setTotalFee(Integer totalFee) {
+        this.totalFee = totalFee;
     }
 
     public StayStatus getStatus() {

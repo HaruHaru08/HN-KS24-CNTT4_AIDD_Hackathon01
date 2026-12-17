@@ -14,6 +14,7 @@
 Liệt kê đường dẫn các tệp quy ước, phân tích/đặc tả và kế hoạch bạn đã tạo trong repository:
 
 ```text
+Vấn dề 1:
 - `AGENT.md`: quy ước agent, quy trình thực hiện, quy tắc ghi bằng chứng chạy thật cho Vấn đề 1, 2, 3.
 - `sample-agent.diff`: tài liệu tham chiếu để phân tích và phản biện lỗi mã agent ở Vấn đề 4.
 - `submission.md`: phiếu nộp bài, ghi kế hoạch/bằng chứng chạy thật và kết quả kiểm tra.
@@ -27,6 +28,7 @@ Liệt kê đường dẫn các tệp quy ước, phân tích/đặc tả và k�
 - Frontend: ghép API xem danh sách, lọc và tạo đơn; thêm nút Huỷ đơn cho các đơn đang BOOKED.
 - Kiểm thử: cập nhật unit test cho danh sách/lọc/trạng thái sai/tạo đơn/sức chứa/ngày sai/huỷ thành công và các lỗi huỷ biên.
 - Đã chạy 10 unit test backend: 10 test pass, 0 failures; đã chạy `npm run build` frontend: build thành công.
+Vấn đề 2:
 ```
 
 ---
@@ -65,17 +67,32 @@ Kết quả kiểm thử thực tế:
 Dán đầu vào và kết quả chạy thực tế (phí 0%, phí 15%, phí 30%, chặn lần 3, chặn đầy 4 chỗ cùng loại, lịch sử đổi):
 
 ```text
-Đầu vào:
-- Đổi ngày nhận chuồng cho đơn hàng
-- Xem lịch sử đổi ngày
+Đổi ngày – phí 0%:
+- Đầu vào: đơn BOOKED, ngày nhận cũ 2026-12-23, TODAY 2026-12-20, newDate 2026-12-27.
+- Kết quả unit test: fee=0, checkInDate=2026-12-27, pass.
 
-Kết quả mong đợi:
-- Ngày nhận chuồng được cập nhật thành công
-- Lịch sử đổi ngày hiển thị đúng
+Đổi ngày – phí 15%:
+- Đầu vào: ngày nhận cũ 2026-12-21, TODAY 2026-12-20, totalPrice=400000.
+- Kết quả unit test: fee=60000, pass.
 
-Kết quả thực tế:
-- Ngày nhận chuồng được cập nhật thành công
-- Lịch sử đổi ngày hiển thị đúng
+Đổi ngày – phí 30%:
+- Đầu vào: ngày nhận cũ bằng TODAY 2026-12-20, totalPrice=400000.
+- Kết quả unit test: fee=120000, pass.
+
+Chặn lần đổi thứ 3:
+- Đầu vào: đơn có rescheduleCount=2, yêu cầu đổi tiếp.
+- Kết quả unit test: HTTP 409, pass.
+
+Chặn ngày mới đầy 4 chỗ:
+- Đầu vào: newDate 2026-12-27, SMALL, số đơn BOOKED hiện tại=4.
+- Kết quả unit test: HTTP 409, pass.
+
+Lịch sử đổi lịch:
+- Endpoint: PATCH /api/stays/{id}/reschedule với body {"newDate":"YYYY-MM-DD"}.
+- Endpoint xem: GET /api/stays/{id}/reschedules.
+- Dữ liệu lưu: oldDate, newDate, daysBefore, fee, performedOn.
+- Kiểm thử: 15 unit test backend pass, 0 failures.
+- Frontend: form đổi ngày, bảng lịch sử và nút Xem lịch sử đã được ghép; npm run build thành công.
 ```
 
 ---

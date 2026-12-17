@@ -9,10 +9,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.pawcare.dto.CreateStayRequest;
+import com.pawcare.dto.RescheduleRequest;
+import com.pawcare.dto.RescheduleResponse;
 import com.pawcare.exception.ApiException;
 import com.pawcare.model.Stay;
 import com.pawcare.model.StayStatus;
+import com.pawcare.model.RescheduleLog;
 import com.pawcare.repository.StayRepository;
+import com.pawcare.repository.RescheduleLogRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -20,7 +24,8 @@ import org.junit.jupiter.api.Test;
 
 class StayServiceTest {
     private final StayRepository stayRepository = mock(StayRepository.class);
-    private final StayService stayService = new StayService(stayRepository, "2026-12-20");
+    private final RescheduleLogRepository rescheduleLogRepository = mock(RescheduleLogRepository.class);
+    private final StayService stayService = new StayService(stayRepository, rescheduleLogRepository, "2026-12-20");
 
     @Test
     void listsAllStaysInAscendingIdOrderWhenNoFilters() {
@@ -135,6 +140,75 @@ class StayServiceTest {
         assertEquals(409, exception.getStatus().value());
     }
 
+    @Test
+    void reschedulesWithZeroFeeThreeDaysBefore() {
+        Stay stay = rescheduleStayFixture(LocalDate.of(2026, 12, 23));
+        RescheduleRequest request = new RescheduleRequest();
+        request.setNewDate("2026-12-27");
+        when(stayRepository.countByCheckInDateAndKennelTypeAndStatus(
+                LocalDate.of(2026, 12, 27), "SMALL", StayStatus.BOOKED)).thenReturn(1L);
+        when(rescheduleLogRepository.save(any(RescheduleLog.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        RescheduleResponse response = stayService.rescheduleStay(20L, request);
+
+        assertEquals(0, response.getFee());
+        assertEquals(LocalDate.of(2026, 12, 27), response.getStay().getCheckInDate());
+    }
+
+    @Test
+    void reschedulesWith15PercentFeeOneDayBefore() {
+        Stay stay = rescheduleStayFixture(LocalDate.of(2026, 12, 21));
+        stay.setTotalPrice(400000);
+        RescheduleRequest request = new RescheduleRequest();
+        request.setNewDate("2026-12-27");
+        when(stayRepository.countByCheckInDateAndKennelTypeAndStatus(
+                LocalDate.of(2026, 12, 27), "SMALL", StayStatus.BOOKED)).thenReturn(1L);
+        when(rescheduleLogRepository.save(any(RescheduleLog.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertEquals(60000, stayService.rescheduleStay(21L, request).getFee());
+    }
+
+    @Test
+    void reschedulesWith30PercentFeeOnCheckInDay() {
+        Stay stay = rescheduleStayFixture(LocalDate.of(2026, 12, 20));
+        stay.setTotalPrice(400000);
+        RescheduleRequest request = new RescheduleRequest();
+        request.setNewDate("2026-12-27");
+        when(stayRepository.countByCheckInDateAndKennelTypeAndStatus(
+                LocalDate.of(2026, 12, 27), "SMALL", StayStatus.BOOKED)).thenReturn(1L);
+        when(rescheduleLogRepository.save(any(RescheduleLog.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertEquals(120000, stayService.rescheduleStay(22L, request).getFee());
+    }
+
+    @Test
+    void rejectsThirdReschedule() {
+        Stay stay = rescheduleStayFixture(LocalDate.of(2026, 12, 24));
+        stay.setRescheduleCount(2);
+        RescheduleRequest request = new RescheduleRequest();
+        request.setNewDate("2026-12-27");
+
+        ApiException exception = assertThrows(ApiException.class,
+                () -> stayService.rescheduleStay(23L, request));
+        assertEquals(409, exception.getStatus().value());
+    }
+
+    @Test
+    void rejectsFullCapacityOnNewDate() {
+        Stay stay = rescheduleStayFixture(LocalDate.of(2026, 12, 24));
+        RescheduleRequest request = new RescheduleRequest();
+        request.setNewDate("2026-12-27");
+        when(stayRepository.countByCheckInDateAndKennelTypeAndStatus(
+                LocalDate.of(2026, 12, 27), "SMALL", StayStatus.BOOKED)).thenReturn(4L);
+
+        ApiException exception = assertThrows(ApiException.class,
+                () -> stayService.rescheduleStay(23L, request));
+        assertEquals(409, exception.getStatus().value());
+    }
+
     private CreateStayRequest validRequest() {
         CreateStayRequest request = new CreateStayRequest();
         request.setPetName(" Milo ");
@@ -143,5 +217,22 @@ class StayServiceTest {
         request.setCheckInDate("2026-12-24");
         request.setNights(2);
         return request;
+    }
+
+    private Stay rescheduleStayFixture(LocalDate oldDate) {
+        Stay stay = new Stay();
+        stay.setId(oldDate.equals(LocalDate.of(2026, 12, 23)) ? 20L
+                : oldDate.equals(LocalDate.of(2026, 12, 21)) ? 21L
+                        : oldDate.equals(LocalDate.of(2026, 12, 20)) ? 22L
+                                : oldDate.equals(LocalDate.of(2026, 12, 24)) ? 23L : 24L);
+        stay.setStatus(StayStatus.BOOKED);
+        stay.setCheckInDate(oldDate);
+        stay.setKennelType("SMALL");
+        stay.setTotalPrice(400000);
+        stay.setRescheduleCount(0);
+        stay.setTotalFee(0);
+        when(stayRepository.findById(stay.getId())).thenReturn(Optional.of(stay));
+        when(stayRepository.save(any(Stay.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        return stay;
     }
 }

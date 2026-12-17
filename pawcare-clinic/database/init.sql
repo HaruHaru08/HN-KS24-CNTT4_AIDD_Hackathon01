@@ -26,3 +26,20 @@ INSERT INTO stays (pet_name, owner_name, kennel_type, check_in_date, nights, tot
   ('Bi',    'Hoang Duc Anh',   'SMALL', '2026-12-26', 1, 200000, 'BOOKED'),
   ('Na',    'Bui Thanh Mai',   'SMALL', '2026-12-26', 1, 200000, 'BOOKED'),
   ('Xoai',  'Dang Quang Vinh', 'SMALL', '2026-12-26', 1, 200000, 'BOOKED');
+
+CREATE TABLE reschedule_logs (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  stay_id BIGINT NOT NULL,
+  old_check_in_date DATE NOT NULL,
+  new_check_in_date DATE NOT NULL,
+  old_nights INT NOT NULL,
+  new_nights INT NOT NULL,
+  old_total_price INT NOT NULL,
+  new_total_price INT NOT NULL,
+  change_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (stay_id) REFERENCES stays(id)
+);
+
+-- INSERT INTO reschedule_logs (stay_id, old_check_in_date, new_check_in_date, old_nights, new_nights, old_total_price, new_total_price) VALUES
+--   (1, '2026-12-25', '2026-12-26', 2, 1, 400000, 200000),
+--   (2, '2026-12-22', '2026-12-23', 3, 1, 600000, 200000);
