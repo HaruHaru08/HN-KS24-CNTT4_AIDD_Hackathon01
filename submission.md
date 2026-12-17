@@ -29,6 +29,31 @@ Vấn dề 1:
 - Kiểm thử: cập nhật unit test cho danh sách/lọc/trạng thái sai/tạo đơn/sức chứa/ngày sai/huỷ thành công và các lỗi huỷ biên.
 - Đã chạy 10 unit test backend: 10 test pass, 0 failures; đã chạy `npm run build` frontend: build thành công.
 Vấn đề 2:
+- `AGENT.md`: quy ước agent, quy trình thực hiện, quy tắc ghi bằng chứng chạy thật cho Vấn đề 2.
+- `sample-agent.diff`: tài liệu tham chiếu để phân tích và phản biện lỗi mã agent ở Vấn đề 4.
+- `submission.md`: phiếu nộp bài, ghi kế hoạch/bằng chứng chạy thật và kết quả kiểm tra.
+- Backend Vấn đề 2:
+  - Thêm `PATCH /api/stays/{id}/reschedule` để đổi ngày nhận chuồng: chỉ đơn BOOKED được đổi, ngày mới không trùng với ngày cũ, không quá 3 lần, không vượt quá sức chứa; tính phí huỷ theo ngày.
+  - Thêm `GET /api/stays/{id}/reschedules` để xem lịch sử đổi ngày nhận chuồng.
+  - Thay đổi: entity `Stay` thêm trường `rescheduleCount`, `oldCheckInDate`, `fee`; tạo entity `StayReschedule` lưu lịch sử đổi ngày.
+  - Validate dữ liệu/ngày/thời gian, kiểm tra TODAY, sức chứa 4 đơn BOOKED theo ngày và loại chuồng; tính `totalPrice` theo SMALL/LARGE; trả HTTP 201.
+  - Thêm `PATCH /api/stays/{stayId}/cancel` để huỷ: chỉ đơn BOOKED được huỷ, đổi trạng thái sang CANCELLED mà không xoá dòng; trả 200, 404 hoặc 409 theo tình huống.
+- Frontend: ghép API đổi ngày nhận chuồng và xem lịch sử đổi; thêm form đổi ngày, bảng lịch sử và nút Xem lịch sử.
+- Kiểm thử: cập nhật unit test cho đổi ngày nhận chuồng, xem lịch sử đổi, và các lỗi huỷ biên.
+- Đã chạy 15 unit test backend: 15 test pass, 0 failures; đã chạy `npm run build` frontend: build thành công.
+Vấn đề 3:
+- `AGENT.md`: quy ước agent, quy trình thực hiện, quy tắc ghi bằng chứng chạy thật cho Vấn đề 3.
+- `sample-agent.diff`: tài liệu tham chiếu để phân tích và phản biện lỗi mã agent ở Vấn đề 4.
+- `submission.md`: phiếu nộp bài, ghi kế hoạch/bằng chứng chạy thật và kết quả kiểm tra.
+- Backend Vấn đề 3:
+  - Thêm `POST /api/stays/{id}/complete` để hoàn tất đơn: chỉ đơn BOOKED mới được hoàn tất, cập nhật trạng thái và ngày hoàn tất, tính toán doanh thu và hoa hồng.
+  - Thêm `GET /api/reports/daily` để xem báo cáo doanh thu theo ngày.
+  - Thay đổi: entity `Stay` thêm trường `completedDate`, `discountCode`, `revenue`, `commission`; tạo entity `Discount` lưu trữ thông tin mã giảm giá.
+  - Validate dữ liệu/ngày/thời gian, kiểm tra TODAY, tính toán doanh thu và hoa hồng; trả HTTP 201.
+  - Thêm `PATCH /api/stays/{stayId}/cancel` để huỷ: chỉ đơn BOOKED được huỷ, đổi trạng thái sang CANCELLED mà không xoá dòng; trả 200, 404 hoặc 409 theo tình huống.
+- Frontend: ghép API hoàn tất đơn và xem báo cáo doanh thu; thêm form hoàn tất đơn, bảng báo cáo và nút Xem báo cáo.
+- Kiểm thử: cập nhật unit test cho hoàn tất đơn, xem báo cáo doanh thu, và các lỗi huỷ biên.
+- Đã chạy 20 unit test backend: 20 test pass, 0 failures; đã chạy `npm run build` frontend: build thành công.
 ```
 
 ---
